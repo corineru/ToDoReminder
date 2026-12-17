@@ -171,6 +171,43 @@ function parseTaskDateTime(task) {
     return reminderTime;
 }
 
+function getAppIconPath() {
+    const icoPath = path.join(__dirname, 'assets', 'icon.ico');
+    const pngPath = path.join(__dirname, 'assets', 'icon.png');
+    // Windows 优先 .ico；若文件损坏/无法加载则回退 png，避免任务栏出现空白文档图标
+    if (process.platform === 'win32' && fs.existsSync(icoPath)) {
+        const probe = nativeImage.createFromPath(icoPath);
+        if (probe && !probe.isEmpty()) {
+            return icoPath;
+        }
+    }
+    return pngPath;
+}
+
+function getTrayIconImage() {
+    const candidates = process.platform === 'win32'
+        ? [
+            path.join(__dirname, 'assets', 'icon.ico'),
+            path.join(__dirname, 'assets', 'icon.png')
+        ]
+        : [
+            path.join(__dirname, 'assets', 'icon.png'),
+            path.join(__dirname, 'assets', 'icon.ico')
+        ];
+
+    for (const iconPath of candidates) {
+        if (!fs.existsSync(iconPath)) continue;
+        let image = nativeImage.createFromPath(iconPath);
+        if (!image || image.isEmpty()) continue;
+        // Windows 托盘在不同 DPI 下需要合适尺寸，避免变成空白占位
+        const size = process.platform === 'win32' ? 16 : 22;
+        image = image.resize({ width: size, height: size });
+        if (!image.isEmpty()) return image;
+    }
+
+    return nativeImage.createEmpty();
+}
+
 // 创建主窗口
 function createMainWindow() {
     mainWindow = new BrowserWindow({
@@ -179,7 +216,7 @@ function createMainWindow() {
         minWidth: 900,
         minHeight: 720,
         frame: true,
-        icon: path.join(__dirname, 'assets', 'icon.png'),
+        icon: getAppIconPath(),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
@@ -250,18 +287,7 @@ function createQuickInputWindow() {
 
 // 创建系统托盘
 function createTray() {
-    const iconPath = path.join(__dirname, 'assets', 'icon.png');
-    let trayIcon;
-
-    if (fs.existsSync(iconPath)) {
-        trayIcon = nativeImage.createFromPath(iconPath);
-        trayIcon = trayIcon.resize({ width: 16, height: 16 });
-    } else {
-        // 创建默认图标
-        trayIcon = nativeImage.createEmpty();
-    }
-
-    tray = new Tray(trayIcon);
+    tray = new Tray(getTrayIconImage());
 
     const contextMenu = Menu.buildFromTemplate([
         {
@@ -383,7 +409,7 @@ function createReminderWindow(task) {
         alwaysOnTop: true,
         movable: false,
         show: false,
-        icon: path.join(__dirname, 'assets', 'icon.png'),
+        icon: getAppIconPath(),
         transparent: false,
         backgroundColor: '#f3f7f6',
         webPreferences: {

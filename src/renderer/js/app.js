@@ -141,10 +141,9 @@
 
         $('#btn-settings').addEventListener('click', () => switchView('settings'));
 
-        // 添加任务
-        $('#btn-add-task').addEventListener('click', openAddTaskModal);
+        // 侧边栏主键打开 AI 生成
+        $('#btn-add-task').addEventListener('click', showAiGenerateModal);
         $('#btn-calendar-add')?.addEventListener('click', openAddTaskModal);
-        $('#btn-ai-generate')?.addEventListener('click', showAiGenerateModal);
         $('#btn-close-modal').addEventListener('click', closeAddTaskModal);
         $('#btn-cancel-task').addEventListener('click', closeAddTaskModal);
         $('#modal-add-task').addEventListener('click', (e) => {
@@ -174,6 +173,7 @@
         $('#btn-time')?.addEventListener('click', showTimeSelector);
         $('#btn-repeat')?.addEventListener('click', showRepeatSelector);
         $('#btn-date')?.addEventListener('click', showDateSelector);
+        $('#btn-delete-current-task')?.addEventListener('click', deleteCurrentTaskFromModal);
         $('#selected-tags-preview')?.addEventListener('click', handleSelectedTagsPreviewClick);
 
         // 标签管理页面
@@ -1388,12 +1388,25 @@
         });
     }
 
+    // 同步任务弹窗的编辑态 UI（删除按钮、提交文案）
+    function syncTaskModalChrome(isEditing) {
+        const deleteBtn = $('#btn-delete-current-task');
+        if (deleteBtn) {
+            deleteBtn.classList.toggle('hidden', !isEditing);
+        }
+        const submitIcon = $('#btn-submit-task .material-symbols-outlined');
+        const submitLabel = $('#btn-submit-task .btn-submit-label');
+        if (submitIcon) submitIcon.textContent = isEditing ? 'save' : 'add';
+        if (submitLabel) submitLabel.textContent = isEditing ? '保存' : '添加';
+    }
+
     // 打开添加任务模态框
     function openAddTaskModal() {
         editingTaskId = null;
         // 更新弹窗标题
         const titleEl = document.querySelector('#modal-add-task h3');
         if (titleEl) titleEl.textContent = '快速任务录入';
+        syncTaskModalChrome(false);
         // 清空表单
         $('#input-task-title').value = '';
         $('#input-task-time').value = '';
@@ -1415,6 +1428,7 @@
         // 更新弹窗标题
         const titleEl = document.querySelector('#modal-add-task h3');
         if (titleEl) titleEl.textContent = '编辑任务';
+        syncTaskModalChrome(true);
 
         // 填充表单数据
         $('#input-task-title').value = task.title || '';
@@ -1435,6 +1449,27 @@
     function closeAddTaskModal() {
         $('#modal-add-task').classList.add('hidden');
         editingTaskId = null;
+        syncTaskModalChrome(false);
+    }
+
+    // 从编辑弹窗直接删除当前任务
+    async function deleteCurrentTaskFromModal() {
+        if (!editingTaskId) return;
+        const task = tasks.find(t => t.id === editingTaskId);
+        const title = task?.title?.trim();
+        const label = title
+            ? `「${title.length > 40 ? title.slice(0, 40) + '…' : title}」`
+            : '该任务';
+        const confirmed = await showConfirmModal(
+            '删除任务',
+            `确定要删除${label}吗？此操作无法撤销。`,
+            { confirmText: '删除', danger: true }
+        );
+        if (!confirmed) return;
+
+        const taskId = editingTaskId;
+        closeAddTaskModal();
+        await deleteTask(taskId);
     }
 
     // 处理任务表单提交
@@ -2014,6 +2049,70 @@
             } else if (e.key === 'Escape') {
                 modal.remove();
             }
+        });
+    }
+
+    // 与应用风格一致的确认弹窗
+    function showConfirmModal(title, message, options = {}) {
+        const {
+            confirmText = '确定',
+            cancelText = '取消',
+            danger = false
+        } = options;
+
+        return new Promise((resolve) => {
+            const existingModal = document.getElementById('confirm-modal');
+            if (existingModal) existingModal.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'confirm-modal';
+            // z-[200] 已在 main.css 中定义；不要用未收录的 z-[80]，否则会压在编辑弹窗下面
+            modal.className = 'fixed inset-0 bg-black/40 flex items-center justify-center z-[200]';
+            const confirmBtnClass = danger
+                ? 'px-5 py-2 rounded-md text-white font-medium text-sm shadow-sm transition-all'
+                : 'px-5 py-2 rounded-md text-white font-medium text-sm bg-primary shadow-sm hover:bg-primary-dark transition-all';
+            const confirmBtnStyle = danger ? 'background:#dc2626' : '';
+
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-sm mx-4 border border-border-subtle dark:border-gray-700 overflow-hidden" style="pointer-events:auto">
+                    <div class="flex items-center gap-2 px-5 pt-4 pb-2">
+                        <div class="flex items-center justify-center w-6 h-6 ${danger ? 'bg-red-50' : 'bg-primary/10'} rounded-md">
+                            <span class="material-symbols-outlined ${danger ? 'text-red-600' : 'text-primary'} text-[16px]">${danger ? 'delete' : 'help'}</span>
+                        </div>
+                        <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100 tracking-wide">${escapeHtml(title)}</h4>
+                    </div>
+                    <div class="px-5 py-3">
+                        <p class="text-sm text-text-sub dark:text-gray-400 leading-relaxed">${escapeHtml(message)}</p>
+                    </div>
+                    <div class="px-5 py-4 flex items-center justify-end gap-3 bg-gray-50 dark:bg-black/20 border-t border-border-subtle dark:border-gray-700">
+                        <button type="button" id="confirm-modal-cancel"
+                            class="px-5 py-2 rounded-md text-gray-600 dark:text-gray-300 font-medium text-sm hover:bg-gray-200 dark:hover:bg-white/10 transition-colors">
+                            ${escapeHtml(cancelText)}
+                        </button>
+                        <button type="button" id="confirm-modal-ok"
+                            class="${confirmBtnClass}" style="${confirmBtnStyle}">
+                            ${escapeHtml(confirmText)}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            const finish = (result) => {
+                modal.remove();
+                resolve(result);
+            };
+
+            modal.querySelector('#confirm-modal-ok').addEventListener('click', () => finish(true));
+            modal.querySelector('#confirm-modal-cancel').addEventListener('click', () => finish(false));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) finish(false);
+            });
+            modal.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') finish(false);
+            });
+            modal.querySelector('#confirm-modal-ok').focus();
         });
     }
 

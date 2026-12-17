@@ -27,12 +27,12 @@
                     </div>
                 </div>
 
-                <!-- 添加任务按钮 -->
-                <button id="btn-add-task"
-                    class="w-full py-3 px-4 bg-primary hover:bg-primary-dark text-white rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all duration-200 group mb-6 hover:-translate-y-0.5 active:translate-y-0">
-                    <span
-                        class="material-symbols-outlined text-[20px] group-hover:rotate-90 transition-transform duration-300">add</span>
-                    <span class="font-bold text-sm tracking-wide">添加任务</span>
+                <!-- AI 生成按钮（与今日视图右上角功能一致） -->
+                <button id="btn-add-task" type="button"
+                    class="w-full py-3 px-4 bg-primary hover:bg-primary-dark text-white rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all duration-200 mb-6 hover:-translate-y-0.5 active:translate-y-0"
+                    title="用 AI 从一段文字生成待办">
+                    <span aria-hidden="true" class="text-base leading-none">✨</span>
+                    <span class="font-bold text-sm tracking-wide">AI 生成</span>
                 </button>
             </div>
 
@@ -114,10 +114,6 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button id="btn-ai-generate" class="ai-generate-trigger" title="用 AI 从一段文字生成待办">
-                                <span aria-hidden="true">✨</span>
-                                <span>AI 生成</span>
-                            </button>
                             <button id="btn-sort"
                                 class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800 text-text-sub transition-colors">
                                 <span class="material-symbols-outlined text-[20px]">sort</span>
@@ -548,16 +544,22 @@
                             title="日期">
                             <span class="material-symbols-outlined text-[20px]">calendar_today</span>
                         </button>
+                        <!-- 删除按钮（仅编辑已有任务时显示） -->
+                        <button type="button" id="btn-delete-current-task"
+                            class="hidden w-9 h-9 flex items-center justify-center rounded-md text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
+                            title="删除任务">
+                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                        </button>
                     </div>
                     <div class="flex items-center gap-3">
                         <button type="button" id="btn-cancel-task"
                             class="px-5 py-2 rounded-md text-gray-600 dark:text-gray-300 font-medium text-sm hover:bg-gray-200/80 dark:hover:bg-white/10 transition-colors">
                             取消
                         </button>
-                        <button type="submit"
+                        <button type="submit" id="btn-submit-task"
                             class="px-5 py-2 rounded-md text-white font-medium text-sm bg-primary shadow-sm hover:bg-primary-dark transition-all flex items-center gap-2">
                             <span class="material-symbols-outlined text-[18px]">add</span>
-                            添加
+                            <span class="btn-submit-label">添加</span>
                         </button>
                     </div>
                 </div>

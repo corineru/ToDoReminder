@@ -12,7 +12,8 @@
   "license": "MIT",
   "devDependencies": {
     "electron": "^28.0.0",
-    "electron-builder": "^24.9.1"
+    "electron-builder": "^24.9.1",
+    "png-to-ico": "^3.0.2"
   },
   "dependencies": {
     "uuid": "^9.0.0"
@@ -28,7 +29,8 @@
     ],
     "win": {
       "target": "nsis",
-      "icon": "icon.png"
+      "icon": "icon.ico",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
@@ -42,6 +44,7 @@
     "directories": {
       "buildResources": "build",
       "output": "dist"
-    }
+    },
+    "publish": null
   }
 }

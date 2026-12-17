@@ -761,6 +761,14 @@ body {
     transform: rotate(90deg);
 }
 
+.group:hover .group-hover\:opacity-100 {
+    opacity: 1;
+}
+
+.group:hover .group-hover\:text-primary {
+    color: var(--primary);
+}
+
 /* 表单 */
 input,
 select,
@@ -1443,6 +1451,7 @@ a {
 .opacity-40 { opacity: 0.4; }
 .opacity-60 { opacity: 0.6; }
 .opacity-70 { opacity: 0.7; }
+.opacity-100 { opacity: 1; }
 .transition-opacity { transition: opacity 0.15s; }
 .transition-shadow { transition: box-shadow 0.15s; }
 .ring-2 { box-shadow: 0 0 0 2px var(--primary); }
