@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/IsHexx/ToDoReminder/releases">
-    <img src="https://img.shields.io/github/v/release/IsHexx/ToDoReminder?style=flat-square" alt="Release">
+  <a href="https://github.com/corineru/ToDoReminder/releases">
+    <img src="https://img.shields.io/github/v/release/corineru/ToDoReminder?style=flat-square" alt="Release">
   </a>
   <img src="https://img.shields.io/badge/platform-Windows-blue?style=flat-square" alt="Platform">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License">
@@ -68,15 +68,15 @@
 
 ### 安装
 
-1. 从 [Releases](https://github.com/IsHexx/ToDoReminder/releases) 下载最新版本
-2. 运行 `ToDoReminder Setup x.x.x.exe`
+1. 从 [Releases](https://github.com/corineru/ToDoReminder/releases) 下载最新版本（当前为 [v1.2.0](https://github.com/corineru/ToDoReminder/releases/tag/v1.2.0)）
+2. 运行 `ToDoReminder Setup 1.2.0.exe`
 3. 按提示完成安装
 
 ### 开发环境
 
 ```bash
 # 克隆仓库
-git clone https://github.com/IsHexx/ToDoReminder.git
+git clone https://github.com/corineru/ToDoReminder.git
 cd ToDoReminder
 
 # 安装依赖
@@ -168,5 +168,5 @@ ToDoReminder/
 ---
 
 <p align="center">
-  Made with ❤️ by <a href="https://github.com/IsHexx">IsHexx</a>
+  Made with ❤️ by <a href="https://github.com/corineru">corineru</a>
 </p>
